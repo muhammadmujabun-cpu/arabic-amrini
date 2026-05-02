@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Media Pembelajaran Bahasa Arab</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --brand-blue: #4793AF; --brand-sky: #DDFAFE; --brand-yellow: #FFC470; }
+        body { background-color: #f8fafc; font-family: 'Nunito', sans-serif; overflow-x: hidden; }
+        .arabic-text { font-family: 'Amiri', serif; direction: rtl; line-height: 2.2; }
+        .view-section { display: none; }
+        .view-section.active { display: block; animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .nav-card { transition: all 0.2s; border-bottom: 5px solid rgba(0,0,0,0.1); }
+        .nav-card:active { transform: translateY(3px); border-bottom-width: 2px; }
+        .drop-zone { border: 2px dashed #cbd5e1; min-height: 60px; border-radius: 1rem; padding: 10px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; background: #f1f5f9; }
+        .word-token { background: white; padding: 8px 16px; border-radius: 0.75rem; border: 2px solid #e2e8f0; cursor: pointer; font-family: 'Amiri', serif; font-size: 1.3rem; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    </style>
+</head>
+<body class="bg-slate-50">
+
+    <!-- HEADER -->
+    <header class="bg-white shadow-sm sticky top-0 z-50 px-6 py-4 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white">
+                <i class="fas fa-book-open"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-slate-800 leading-none">Media Arab</h1>
+                <span class="text-xs text-slate-400 font-bold uppercase tracking-wider">Pusat Belajar</span>
+            </div>
+        </div>
+        <div class="flex items-center gap-4">
+            <div class="bg-amber-50 px-3 py-1 rounded-full border border-amber-100 flex items-center gap-2">
+                <i class="fas fa-star text-amber-500"></i>
+                <span id="global-score" class="font-black text-amber-700">0</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto p-4 md:p-8">
+        
+        <!-- DASHBOARD UTAMA -->
+        <section id="view-dashboard" class="view-section active">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Kolom Kiri: Materi -->
+                <div class="space-y-4">
+                    <h3 class="font-black text-slate-700 text-sm uppercase tracking-widest px-2">المواد الدراسية (Materi)</h3>
+                    <div id="materi-list" class="grid gap-3">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+
+                <!-- Kolom Kanan: Game & Latihan -->
+                <div class="space-y-4">
+                    <h3 class="font-black text-slate-700 text-sm uppercase tracking-widest px-2">الألعاب التعليمية (Permainan)</h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        <button onclick="openGameMenu('istimak')" class="nav-card bg-emerald-500 text-white p-6 rounded-3xl flex flex-col items-center gap-2">
+                            <i class="fas fa-headphones text-3xl"></i>
+                            <span class="font-bold">الإستماع</span>
+                        </button>
+                        <button onclick="openGameMenu('tarkib')" class="nav-card bg-rose-500 text-white p-6 rounded-3xl flex flex-col items-center gap-2">
+                            <i class="fas fa-layer-group text-3xl"></i>
+                            <span class="font-bold">التركib</span>
+                        </button>
+                        <button onclick="openGameMenu('kalam')" class="nav-card bg-amber-500 text-white p-6 rounded-3xl flex flex-col items-center gap-2">
+                            <i class="fas fa-microphone text-3xl"></i>
+                            <span class="font-bold">الكلام</span>
+                        </button>
+                        <button onclick="openGameMenu('quiz')" class="nav-card bg-blue-500 text-white p-6 rounded-3xl flex flex-col items-center gap-2">
+                            <i class="fas fa-question-circle text-3xl"></i>
+                            <span class="font-bold">المسابقة</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SUB MENU GAME -->
+        <section id="view-game-menu" class="view-section">
+            <button onclick="navTo('view-dashboard')" class="mb-6 font-bold text-slate-400 hover:text-blue-600 transition">
+                <i class="fas fa-arrow-left"></i> Kembali ke Dashboard
+            </button>
+            <div class="bg-white p-8 rounded-[2.5rem] shadow-xl border border-slate-100">
+                <h2 id="menu-game-title" class="text-2xl font-black text-slate-800 mb-2">Pilih Mode Game</h2>
+                <p class="text-slate-500 mb-8" id="menu-game-desc">Silahkan pilih jenis latihan yang ingin dikerjakan.</p>
+                <div id="game-sub-options" class="grid gap-4">
+                    <!-- Dinamis -->
+                </div>
+            </div>
+        </section>
+
+        <!-- MATERI VIEWER -->
+        <section id="view-materi" class="view-section">
+            <div class="flex justify-between items-center mb-6">
+                <button onclick="navTo('view-dashboard')" class="font-bold text-blue-600"><i class="fas fa-chevron-left"></i> Kembali</button>
+                <h2 id="active-bab-title" class="text-xl font-black text-slate-800">Bab 1</h2>
+            </div>
+            <div class="bg-white rounded-[2.5rem] shadow-lg overflow-hidden border border-slate-100">
+                <div class="flex border-b">
+                    <button onclick="switchTab('hiwar')" id="tab-hiwar" class="flex-1 py-4 font-bold border-b-4 border-blue-600 text-blue-600 bg-blue-50">الحوار (10)</button>
+                    <button onclick="switchTab('mufrodat')" id="tab-mufrodat" class="flex-1 py-4 font-bold text-slate-400">المفردات</button>
+                    <button onclick="switchTab('qiroah')" id="tab-qiroah" class="flex-1 py-4 font-bold text-slate-400">القراءة</button>
+                </div>
+                <div id="materi-body" class="p-8 min-h-[400px]">
+                    <!-- Konten Materi -->
+                </div>
+            </div>
+        </section>
+
+        <!-- GAMEPLAY AREA -->
+        <section id="view-gameplay" class="view-section">
+            <div class="max-w-2xl mx-auto">
+                <div class="flex justify-between items-center mb-6">
+                    <button onclick="navTo('view-dashboard')" class="text-slate-400 text-xl"><i class="fas fa-times"></i></button>
+                    <div class="bg-white px-4 py-1 rounded-full border shadow-sm font-bold text-blue-600" id="step-indicator">Soal 1/10</div>
+                </div>
+                
+                <div class="bg-white p-8 md:p-12 rounded-[3rem] shadow-2xl border border-slate-100 text-center min-h-[450px] flex flex-col justify-center items-center">
+                    <div id="game-container" class="w-full">
+                        <!-- Konten Game Rendered Here -->
+                    </div>
+
+                    <div id="feedback-area" class="mt-8 hidden w-full">
+                        <div id="feedback-icon" class="text-5xl mb-2"></div>
+                        <p id="feedback-text" class="font-bold text-xl mb-6"></p>
+                        <button onclick="nextStep()" class="w-full bg-slate-800 text-white py-4 rounded-2xl font-black text-lg">Lanjut</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- RESULTS -->
+        <section id="view-results" class="view-section text-center">
+            <div class="bg-white p-12 rounded-[3rem] shadow-2xl max-w-sm mx-auto">
+                <div class="text-7xl mb-6">🏆</div>
+                <h2 class="text-3xl font-black text-slate-800 mb-2">Luar Biasa!</h2>
+                <p class="text-slate-500 mb-8">Kamu telah menyelesaikan latihan ini.</p>
+                <div class="bg-blue-50 p-6 rounded-3xl mb-8">
+                    <div class="text-xs font-black text-blue-400 uppercase tracking-widest mb-1">Skor Kamu</div>
+                    <div class="text-5xl font-black text-blue-600" id="final-score">0</div>
+                </div>
+                <button onclick="navTo('view-dashboard')" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-black">Selesai</button>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        const BAB_TITLES = ["التعارف", "الجامعة", "في البيت", "الأسرة", "الحياة اليومية", "الهواية"];
+        
+        // Data generator untuk Hiwar (10 per bab) & Materi
+        const DATA = {};
+        BAB_TITLES.forEach((title, idx) => {
+            const babId = idx + 1;
+            DATA[babId] = {
+                title: title,
+                mufrodat: [
+                    {ar: "أَنَا", id: "Saya", role: "Mubtada"},
+                    {ar: "طَالِبٌ", id: "Siswa", role: "Khobar"},
+                    {ar: "مُدَرِّسٌ", id: "Guru", role: "Khobar"},
+                    {ar: "كِتَابٌ", id: "Buku", role: "Maf'ul Bih"},
+                    {ar: "فِي", id: "Di", role: "Harf Jar"}
+                ],
+                hiwars: Array.from({length: 10}, (_, i) => ({
+                    ar: `شَخْص أ: السَّلَامُ عَلَيْكُمْ (حِوَار ${i+1})\nشَخْص ب: وَعَلَيْكُمُ السَّلَامُ\nشَخْص أ: كَيْفَ حَالُكَ؟\nشَخْص ب: بِخَيْرٍ، وَالْحَمْدُ لِلَّه`,
+                    id: `Percakapan Arab ${i+1}`
+                })),
+                qiroah: `أَنَا طَالِبٌ فِي هَذِهِ الْجَامِعَةِ. اِسْمِيْ أَحْمَد. هَذَا صَدِيْقِي، اِسْمُهُ خَالِد. هُوَ مُدَرِّسٌ نَشِيْطٌ فِي الْمَدْرَسَةِ.`
+            };
+        });
+
+        let activeBab = 1;
+        let currentQuestions = [];
+        let currentStepIdx = 0;
+        let sessionScore = 0;
+
+        // Navigation
+        function navTo(id) {
+            document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            window.scrollTo(0,0);
+        }
+
+        // Render Dashboard
+        function initDashboard() {
+            const list = document.getElementById('materi-list');
+            list.innerHTML = BAB_TITLES.map((title, i) => `
+                <button onclick="openMateri(${i+1})" class="nav-card bg-white p-5 rounded-3xl flex items-center justify-between border border-slate-100 hover:bg-blue-50">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center font-black">${i+1}</div>
+                        <div class="text-left">
+                            <div class="text-[10px] font-black text-slate-400 uppercase">Bab ${i+1}</div>
+                            <div class="arabic-text text-xl font-bold leading-none">${title}</div>
+                        </div>
+                    </div>
+                    <i class="fas fa-chevron-right text-slate-300"></i>
+                </button>
+            `).join('');
+        }
+
+        // Open Materi
+        function openMateri(id) {
+            activeBab = id;
+            document.getElementById('active-bab-title').innerText = `Bab ${id}: ${BAB_TITLES[id-1]}`;
+            navTo('view-materi');
+            switchTab('hiwar');
+        }
+
+        function switchTab(type) {
+            const tabs = ['hiwar', 'mufrodat', 'qiroah'];
+            tabs.forEach(t => {
+                const el = document.getElementById('tab-'+t);
+                el.className = "flex-1 py-4 font-bold text-slate-400";
+            });
+            const active = document.getElementById('tab-'+type);
+            active.className = "flex-1 py-4 font-bold border-b-4 border-blue-600 text-blue-600 bg-blue-50";
+
+            const body = document.getElementById('materi-body');
+            const data = DATA[activeBab];
+
+            if(type === 'hiwar') {
+                body.innerHTML = `<div class="space-y-4">` + data.hiwars.map((h, i) => `
+                    <div class="bg-slate-50 p-6 rounded-3xl border border-slate-100 relative">
+                        <span class="absolute top-4 left-4 text-[10px] font-black text-blue-300 uppercase">Hiwar ${i+1}</span>
+                        <p class="arabic-text text-xl text-right whitespace-pre-line">${h.ar}</p>
+                    </div>
+                `).join('') + `</div>`;
+            } else if(type === 'mufrodat') {
+                body.innerHTML = `<div class="grid gap-3">` + data.mufrodat.map(m => `
+                    <div class="flex justify-between items-center p-5 bg-white border rounded-2xl">
+                        <span class="font-bold text-slate-600">${m.id}</span>
+                        <span class="arabic-text text-2xl text-blue-600">${m.ar}</span>
+                    </div>
+                `).join('') + `</div>`;
+            } else {
+                body.innerHTML = `<div class="bg-emerald-50 p-8 rounded-[2.5rem]"><p class="arabic-text text-2xl text-right leading-relaxed">${data.qiroah}</p></div>`;
+            }
+        }
+
+        // Game Menu Options
+        function openGameMenu(type) {
+            const options = document.getElementById('game-sub-options');
+            const title = document.getElementById('menu-game-title');
+            navTo('view-game-menu');
+
+            if(type === 'istimak') {
+                title.innerText = "Latihan Istimak (Mendengar)";
+                options.innerHTML = `
+                    <button onclick="startSession('istimak-1')" class="p-6 bg-emerald-50 border-2 border-emerald-100 rounded-3xl text-left hover:border-emerald-500">
+                        <div class="font-black text-emerald-600">Game 1: Tulis Kata</div>
+                        <div class="text-sm text-emerald-400">Dengarkan kosa kata lalu tulis artinya dalam Bahasa Indonesia.</div>
+                    </button>
+                    <button onclick="startSession('istimak-2')" class="p-6 bg-emerald-50 border-2 border-emerald-100 rounded-3xl text-left hover:border-emerald-500">
+                        <div class="font-black text-emerald-600">Game 2: Pilih Jawaban</div>
+                        <div class="text-sm text-emerald-400">Dengarkan pertanyaan lalu pilih jawaban yang paling tepat.</div>
+                    </button>
+                    <button onclick="startSession('istimak-3')" class="p-6 bg-emerald-50 border-2 border-emerald-100 rounded-3xl text-left hover:border-emerald-500">
+                        <div class="font-black text-emerald-600">Game 3: Pemahaman Cerita</div>
+                        <div class="text-sm text-emerald-400">Dengarkan cerita singkat lalu jawab pertanyaan tentang cerita tersebut.</div>
+                    </button>
+                `;
+            } else if(type === 'tarkib') {
+                title.innerText = "Latihan Tarkib (Struktur)";
+                options.innerHTML = `
+                    <button onclick="startSession('tarkib-1')" class="p-6 bg-rose-50 border-2 border-rose-100 rounded-3xl text-left hover:border-rose-500">
+                        <div class="font-black text-rose-600">Game 1: Susun Kalimat</div>
+                        <div class="text-sm text-rose-400">Susunlah kata-kata acak menjadi kalimat yang sempurna.</div>
+                    </button>
+                    <button onclick="startSession('tarkib-2')" class="p-6 bg-rose-50 border-2 border-rose-100 rounded-3xl text-left hover:border-rose-500">
+                        <div class="font-black text-rose-600">Game 2: Analisis Jabatan Kata</div>
+                        <div class="text-sm text-rose-400">Pilihlah jabatan kata yang sesuai (Mubtada, Khobar, dll).</div>
+                    </button>
+                `;
+            } else if(type === 'kalam') {
+                title.innerText = "Latihan Kalam (Berbicara)";
+                options.innerHTML = `
+                    <button onclick="startSession('kalam')" class="p-6 bg-amber-50 border-2 border-amber-100 rounded-3xl text-left hover:border-amber-500">
+                        <div class="font-black text-amber-600">Latihan Membaca Nyaring</div>
+                        <div class="text-sm text-amber-400">Bacalah teks yang muncul di layar dengan intonasi yang benar.</div>
+                    </button>
+                `;
+            } else {
+                title.innerText = "Kuis Umum";
+                options.innerHTML = `
+                    <button onclick="startSession('quiz')" class="p-6 bg-blue-50 border-2 border-blue-100 rounded-3xl text-left hover:border-blue-500">
+                        <div class="font-black text-blue-600">Kuis Cepat</div>
+                        <div class="text-sm text-blue-400">10 pertanyaan singkat seputar materi bahasa Arab.</div>
+                    </button>
+                `;
+            }
+        }
+
+        // START GAME SESSION
+        function startSession(mode) {
+            currentQuestions = [];
+            currentStepIdx = 0;
+            sessionScore = 0;
+            navTo('view-gameplay');
+
+            const m = DATA[activeBab].mufrodat;
+
+            for(let i=0; i<10; i++) {
+                const item = m[i % m.length];
+                if(mode === 'istimak-1') {
+                    currentQuestions.push({ type: 'write', audio: item.ar, answer: item.id, prompt: "اِسْمَعْ ثُمَّ اكْتُبِ الْمَعْنَى بِالْإِنْدُوْنِيْسِيَّةِ!" });
+                } else if(mode === 'istimak-2') {
+                    currentQuestions.push({ type: 'mcq', audio: item.ar, options: shuffle([item.id, "Salah 1", "Salah 2", "Salah 3"]), answer: item.id, prompt: "اِسْمَعْ السُّؤَالَ ثُمَّ اخْتَرْ الْجَوَابَ الصَّحِيْحَ!" });
+                } else if(mode === 'istimak-3') {
+                    currentQuestions.push({ type: 'mcq', audio: DATA[activeBab].qiroah, options: ["نعم", "لا"], answer: "نعم", prompt: "اِسْمَعْ الْقِصَّةَ ثُمَّ أَجِبْ عَنِ الْأَسْئِلَةِ!" });
+                } else if(mode === 'tarkib-1') {
+                    currentQuestions.push({ type: 'reorder', words: shuffle(["أَنَا", "طَالِبٌ", "فِي", "الْجَامِعَةِ"]), answer: "أَنَا طَالِبٌ فِي الْجَامِعَةِ", prompt: "رَتِّبْ هَذِهِ الْكَلِمَاتِ لِتَكُوْنَ جُمْلَةً مُفِيْدَةً!" });
+                } else if(mode === 'tarkib-2') {
+                    currentQuestions.push({ type: 'mcq', word: item.ar, options: ["Mubtada", "Khobar", "Fa'il", "Maf'ul Bih"], answer: item.role, prompt: "اخْتَرْ مَوْقِعَ الْكَلِمَةِ الصَّحِيْحَةَ!" });
+                } else if(mode === 'kalam') {
+                    currentQuestions.push({ type: 'speak', text: item.ar, prompt: "اقْرَأْ هَذِهِ الْكَلِمَةَ قِرَاءَةً صَحِيْحَةً!" });
+                } else {
+                    currentQuestions.push({ type: 'mcq', prompt: "مَا هُوَ مَعْنَى 'كِتَابٌ'؟", options: ["Buku", "Meja", "Pena", "Tas"], answer: "Buku" });
+                }
+            }
+            renderGameStep();
+        }
+
+        function renderGameStep() {
+            const q = currentQuestions[currentStepIdx];
+            const container = document.getElementById('game-container');
+            const feedback = document.getElementById('feedback-area');
+            const indicator = document.getElementById('step-indicator');
+
+            feedback.className = "mt-8 hidden w-full";
+            indicator.innerText = `Soal ${currentStepIdx + 1}/10`;
+            
+            let html = `<div class="mb-8"><p class="arabic-text text-2xl font-bold text-slate-800">${q.prompt}</p></div>`;
+
+            if(q.audio) {
+                html += `
+                    <button onclick="speak('${q.audio.replace(/'/g, "\\'")}')" class="w-24 h-24 bg-blue-600 text-white rounded-full text-3xl shadow-xl hover:scale-105 transition active:scale-95 mb-8">
+                        <i class="fas fa-volume-up"></i>
+                    </button>
+                `;
+            }
+
+            if(q.type === 'write') {
+                html += `
+                    <input type="text" id="input-ans" class="w-full p-5 border-2 rounded-2xl text-center text-xl font-bold mb-4 focus:border-blue-500 outline-none" placeholder="Tulis jawaban...">
+                    <button onclick="checkAnswer(document.getElementById('input-ans').value)" class="w-full bg-slate-800 text-white py-4 rounded-2xl font-bold">Kirim</button>
+                `;
+            } else if(q.type === 'mcq') {
+                html += `<div class="grid gap-3 w-full">` + q.options.map(opt => `
+                    <button onclick="checkAnswer('${opt}')" class="p-5 border-2 rounded-2xl font-bold text-slate-600 hover:bg-blue-50 hover:border-blue-400 transition">${opt}</button>
+                `).join('') + `</div>`;
+            } else if(q.type === 'reorder') {
+                html += `
+                    <div id="drop-zone" class="drop-zone mb-8"></div>
+                    <div class="flex gap-2 flex-wrap justify-center">
+                        ${q.words.map(w => `<div onclick="toggleWord(this)" class="word-token">${w}</div>`).join('')}
+                    </div>
+                    <button onclick="checkReorder()" class="w-full bg-emerald-600 text-white py-4 rounded-2xl font-bold mt-8">Cek Susunan</button>
+                `;
+            } else if(q.type === 'speak') {
+                html += `
+                    <div class="arabic-text text-6xl text-blue-600 mb-8">${q.text}</div>
+                    <button onclick="showFeedback(true)" class="w-full bg-amber-500 text-white py-4 rounded-2xl font-black flex items-center justify-center gap-3">
+                        <i class="fas fa-microphone"></i> Klik & Mulai Bicara
+                    </button>
+                `;
+            }
+
+            container.innerHTML = html;
+        }
+
+        // Gameplay Logic
+        function toggleWord(el) {
+            const dz = document.getElementById('drop-zone');
+            if(el.parentElement.id === 'drop-zone') {
+                document.querySelector('.flex.gap-2.flex-wrap').appendChild(el);
+            } else {
+                dz.appendChild(el);
+            }
+        }
+
+        function checkReorder() {
+            const dz = document.getElementById('drop-zone');
+            const res = Array.from(dz.children).map(c => c.innerText).join(' ');
+            checkAnswer(res);
+        }
+
+        function checkAnswer(ans) {
+            const q = currentQuestions[currentStepIdx];
+            const isCorrect = ans.trim().toLowerCase() === q.answer.trim().toLowerCase();
+            showFeedback(isCorrect);
+        }
+
+        function showFeedback(correct) {
+            const qContainer = document.getElementById('game-container');
+            const feedback = document.getElementById('feedback-area');
+            const fIcon = document.getElementById('feedback-icon');
+            const fText = document.getElementById('feedback-text');
+
+            qContainer.classList.add('hidden');
+            feedback.classList.remove('hidden');
+
+            if(correct) {
+                fIcon.innerText = "🌟";
+                fText.innerText = "Benar! ممتاز";
+                fText.className = "font-bold text-2xl text-emerald-500 mb-6";
+                sessionScore += 10;
+            } else {
+                fIcon.innerText = "❌";
+                fText.innerText = "Kurang Tepat!";
+                fText.className = "font-bold text-2xl text-rose-500 mb-6";
+            }
+        }
+
+        function nextStep() {
+            currentStepIdx++;
+            if(currentStepIdx < 10) {
+                document.getElementById('game-container').classList.remove('hidden');
+                renderGameStep();
+            } else {
+                navTo('view-results');
+                document.getElementById('final-score').innerText = sessionScore;
+                updateGlobalScore(sessionScore);
+            }
+        }
+
+        function updateGlobalScore(val) {
+            const el = document.getElementById('global-score');
+            const current = parseInt(el.innerText);
+            el.innerText = current + val;
+        }
+
+        function speak(txt) {
+            window.speechSynthesis.cancel();
+            const msg = new SpeechSynthesisUtterance(txt);
+            msg.lang = 'ar-SA';
+            window.speechSynthesis.speak(msg);
+        }
+
+        function shuffle(arr) { return arr.sort(() => Math.random() - 0.5); }
+
+        // Init
+        window.onload = initDashboard;
+    </script>
+</body>
+</html>
