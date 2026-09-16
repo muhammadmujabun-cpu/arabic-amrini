@@ -1,0 +1,6 @@
+{
+  "name": "Manajemen Santri",
+  "description": "Sistem Informasi Terintegrasi Pondok Modern Al Aqsha: Akademik, Absensi Sesi KBM, Perizinan, Guru Infal, Pembinaan, dan Portal Wali Santri",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

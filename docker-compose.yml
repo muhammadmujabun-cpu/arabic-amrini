@@ -1,0 +1,64 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: alaqsha-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-alaqsha_santri}
+      POSTGRES_USER: ${POSTGRES_USER:-alaqsha_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-AlAqshaSec2026!}
+      TZ: Asia/Jakarta
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-alaqsha_admin} -d ${POSTGRES_DB:-alaqsha_santri}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: alaqsha-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: alaqsha-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-alaqsha_santri}
+      DATABASE_USERNAME: ${POSTGRES_USER:-alaqsha_admin}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-AlAqshaSec2026!}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      WHATSAPP_API_ENDPOINT: ${WHATSAPP_API_ENDPOINT:-https://api.whatsapp-gateway.local/v1/send}
+      WHATSAPP_API_KEY: ${WHATSAPP_API_KEY:-wa_secret_key_demo}
+    ports:
+      - "8080:8080"
+    volumes:
+      - appstorage:/opt/alaqsha/storage
+      - applogs:/opt/alaqsha/logs
+
+volumes:
+  pgdata:
+  redisdata:
+  appstorage:
+  applogs:

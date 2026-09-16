@@ -1,0 +1,116 @@
+openapi: 3.0.3
+info:
+  title: API Manajemen Santri Pondok Modern Al Aqsha
+  description: Sistem Informasi Terintegrasi Presensi Sesi KBM, Perizinan Santri, Guru Infal, dan Portal Wali Santri.
+  version: 1.0.0
+servers:
+  - url: https://api.santri.alaqsha.sch.id/v1
+    description: Production Server
+  - url: http://localhost:8080/v1
+    description: Local Development Server
+
+paths:
+  /kbm/generate-sesi:
+    post:
+      summary: Menghasilkan Sesi KBM Harian (Idempotent & Jumat Libur)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tanggal, hari]
+              properties:
+                tanggal:
+                  type: string
+                  example: "2026-09-17"
+                hari:
+                  type: string
+                  example: "KAMIS"
+      responses:
+        '200':
+          description: Sesi KBM berhasil digenerate atau sudah ada (Idempotent)
+        '400':
+          description: Ditolak jika hari adalah JUMAT (Libur KBM)
+
+  /automation/low-attendance-scan:
+    post:
+      summary: Memindai Santri dengan Kehadiran <75% dan Kirim Notifikasi WhatsApp
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                bulan:
+                  type: string
+                  example: "September 2026"
+      responses:
+        '200':
+          description: Hasil pemindaian dan log pengiriman pesan WhatsApp
+
+  /perizinan:
+    post:
+      summary: Pengajuan Izin Santri Multi-Pintu
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [santriId, tipeIzin, kategori, tanggalMulai, tanggalSelesai, alasan]
+              properties:
+                santriId:
+                  type: string
+                  example: "SAN-001"
+                tipeIzin:
+                  type: string
+                  enum: [PULANG, KELUAR_KOMPLEK, SAKIT_KLINIK, DISPENSASI_OPPMA]
+                kategori:
+                  type: string
+                  enum: [PENGASUHAN, OPPMA]
+                tanggalMulai:
+                  type: string
+                  example: "2026-09-12"
+                tanggalSelesai:
+                  type: string
+                  example: "2026-09-14"
+                alasan:
+                  type: string
+                  example: "Keperluan keluarga di luar kota"
+      responses:
+        '201':
+          description: Izin berhasil diajukan dan menunggu persetujuan
+
+  /guru/izin:
+    post:
+      summary: Pengajuan Izin Guru (Aturan 6 Jam & Darurat)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [guruId, tanggal, jamMulai, jamSelesai, alasan, hoursBeforeSession]
+              properties:
+                guruId:
+                  type: string
+                  example: "GRU-001"
+                tanggal:
+                  type: string
+                  example: "2026-09-12"
+                hoursBeforeSession:
+                  type: number
+                  example: 8.5
+                isEmergency:
+                  type: boolean
+                  example: false
+                alasan:
+                  type: string
+                  example: "Tugas dinas luar pondok"
+      responses:
+        '200':
+          description: Pengajuan izin disetujui atau diajukan
+        '422':
+          description: Ditolak jika pengajuan < 6 jam sebelum sesi tanpa otorisasi darurat
